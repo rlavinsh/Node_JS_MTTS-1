@@ -18,7 +18,7 @@ const students = [
   { id: 5, name: "Rohit", course: "Java", city: "Delhi" },
 ];
 
-let nextId = 6;
+let nextId = students.length;
 
 app.use(express.json());
 
@@ -79,7 +79,64 @@ app.post("/students", (req, res) => {
   });
 });
 
-app.patch("/students/:id", (req, res) => {});
+app.patch("/students/:id", (req, res) => {
+  const { id } = req.params;
+
+  const student = students.find((student) => {
+    return student.id == id;
+  });
+
+  if (!student) {
+    return res.status(404).json({
+      success: false,
+      message: "student nahi mila",
+    });
+  }
+
+  const { name, course, city } = req.body;
+
+  if (name !== undefined) {
+    student.name = name;
+  }
+
+  if (course !== undefined) {
+    student.course = course;
+  }
+
+  if (city !== undefined) {
+    student.city = city;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Student updated",
+    data: student,
+  });
+});
+
+app.delete("/students/:id", (req, res) => {
+  const { id } = req.params;
+
+  const Index = students.findIndex((student) => {
+    return student.id == id;
+  });
+
+  if (Index === -1) {
+    return res.status(404).json({
+      success: false,
+      message: "Student not found",
+    });
+  }
+
+  students.splice(Index, 1);
+
+  return res.status(200).json({
+    success: true,
+    message: "Student Deleted",
+  });
+
+  res.send("delete ho raha hein");
+});
 
 app.listen(3000, () => {
   console.log("server chal gaya hein");

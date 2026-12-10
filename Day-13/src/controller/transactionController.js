@@ -76,24 +76,112 @@ const getSingleTransaction = async (req, res) => {
   }
 };
 
+// Update Complete Transaction
 const updateTransaction = async (req, res) => {
-  const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-  const updateTransaction = await transactionSchema.findByIdAndUpdate(
-    id,
-    req.body,
-    { new: true, runValidators: true },
-  );
+    const transaction = await transactionSchema.findByIdAndUpdate(
+      id,
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
 
-  return res.status(200).json({
-    success: true,
-    data: updateTransaction,
-  });
+    if (!transaction) {
+      return res.status(404).json({
+        success: false,
+        message: "Transaction not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Transaction updated successfully",
+      data: transaction,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 };
 
+// update some fields
+
+const patchTransaction = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (Object.keys(req.body).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide at least one field to update",
+      });
+    }
+
+    const transaction = await transactionSchema.findByIdAndUpdate(
+      id,
+      { $set: req.body },
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
+
+    if (!transaction) {
+      return res.status(404).json({
+        success: false,
+        message: "Transaction not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Transaction updated successfully",
+      data: transaction,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// Delete Transaction
+const deleteTransaction = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const transaction = await transactionSchema.findByIdAndDelete(id);
+
+    if (!transaction) {
+      return res.status(404).json({
+        success: false,
+        message: "Transaction not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Transaction deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 module.exports = {
   addTransaction,
   getAllTransaction,
   getSingleTransaction,
   updateTransaction,
+  patchTransaction,
+  deleteTransaction,
 };
